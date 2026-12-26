@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "notifx",
+  "version": "${version}",
+  "name": "NotifX",
+  "description": "NotifX is a client-side PvP notification companion. It plays a sound and shows a Dynamic Island style popup flush with the top-center of the screen when armor or gear is about to break, potion effects are running out, totems are low, health or hunger drops, and other combat essentials need attention. Nothing is ever sent to the server.",
+  "authors": [
+    "NotifX Contributors"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/notifx/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.notifx.NotifXClient"
+    ],
+    "modmenu": [
+      "com.notifx.integration.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "notifx.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": ">=0.161.2",
+    "yet_another_config_lib_v3": ">=3.9.7"
+  },
+  "suggests": {
+    "modmenu": ">=20.0.5"
+  }
+}
