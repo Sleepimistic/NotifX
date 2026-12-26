@@ -3,6 +3,14 @@ plugins {
     id 'maven-publish'
 }
 
+def target = (findProperty('target') ?: '26.4').toString()
+def versionProps = new Properties()
+def versionFile = file("versions/${target}.properties")
+if (!versionFile.exists()) {
+    throw new GradleException("Unknown Minecraft target '${target}'. Available targets: " + file('versions').listFiles()?.findAll { it.name.endsWith('.properties') }?.collect { it.name - '.properties' }?.sort()?.join(', '))
+}
+versionFile.withInputStream { versionProps.load(it) }
+
 version = project.mod_version
 group = project.maven_group
 base {
@@ -38,21 +46,41 @@ loom {
     }
 }
 
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-
-    implementation "dev.isxander:yet-another-config-lib:${project.yacl_version}"
-    implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+sourceSets {
+    client {
+        java {
+            // Small compatibility layer that differs between Minecraft API generations.
+            srcDir "src/compat/${versionProps.getProperty('compat_source')}/java"
+        }
+    }
 }
 
+dependencies {
+    minecraft "com.mojang:minecraft:${versionProps.getProperty('minecraft_version')}"
+    implementation "net.fabricmc:fabric-loader:${versionProps.getProperty('loader_version')}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${versionProps.getProperty('fabric_api_version')}"
+
+    implementation "dev.isxander:yet-another-config-lib:${versionProps.getProperty('yacl_version')}"
+    implementation "com.terraformersmc:modmenu:${versionProps.getProperty('modmenu_version')}"
+}
+
+def modVersion = project.mod_version
+def minecraftDepends = versionProps.getProperty('minecraft_depends')
+def fabricloaderDepends = versionProps.getProperty('fabricloader_depends')
+def targetName = target
+def projectName = project.name
+
 processResources {
-    def version = project.version
-    inputs.property "version", version
+    inputs.property "version", modVersion
+    inputs.property "minecraft_depends", minecraftDepends
+    inputs.property "fabricloader_depends", fabricloaderDepends
 
     filesMatching("fabric.mod.json") {
-        expand "version": version
+        expand(
+                "version": modVersion,
+                "minecraft_depends": minecraftDepends,
+                "fabricloader_depends": fabricloaderDepends
+        )
     }
 }
 
@@ -67,12 +95,16 @@ java {
 }
 
 jar {
-    def projectName = project.name
+    archiveClassifier = "mc${targetName}"
     inputs.property "projectName", projectName
 
     from("LICENSE") {
         rename { "${it}_${projectName}" }
     }
+}
+
+tasks.named('sourcesJar') {
+    archiveClassifier = "mc${targetName}-sources"
 }
 
 publishing {

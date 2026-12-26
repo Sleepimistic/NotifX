@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  * Notifications tuning tab: pick any notification type on the left, see a live preview on the
  * right and override its title, detail, icon item, accent color and enabled state.
  */
-public final class NotificationTuningScreen extends Screen {
+public final class NotificationTuningScreen extends CompatScreen {
     private static final int PAGE_SIZE = 6;
     private static final NotificationType[] TYPES = NotificationType.values();
 
@@ -211,13 +211,13 @@ public final class NotificationTuningScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void renderScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         // Type list background is just a subtle panel behind the buttons.
         int leftX = leftX();
         int leftW = leftWidth();
         graphics.fill(leftX - 2, 22, leftX + leftW + 2, 192, 0x7010141C);
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        renderWidgets(graphics, mouseX, mouseY, delta);
         graphics.centeredText(font, title, width / 2, 7, 0xFFFFFFFF);
 
         ModConfig cfg = ModConfig.get();

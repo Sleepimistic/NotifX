@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Editor for the watched supplies list. Pure client-side inventory counting for the preview.
  */
-public final class SuppliesScreen extends Screen {
+public final class SuppliesScreen extends CompatScreen {
     private static final int CONTENT_WIDTH = 360;
     private static final int PAGE_SIZE = 4;
     private static final int ROW_HEIGHT = 22;
@@ -214,7 +214,7 @@ public final class SuppliesScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void renderScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         int x0 = x0();
         boolean inWorld = minecraft != null && minecraft.player != null;
 
@@ -235,7 +235,7 @@ public final class SuppliesScreen extends Screen {
         }
 
         // Draw widgets on top of the panel.
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        renderWidgets(graphics, mouseX, mouseY, delta);
 
         // Title and footer.
         graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF);

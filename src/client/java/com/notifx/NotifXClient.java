@@ -30,13 +30,13 @@ public final class NotifXClient implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(NotifX.id("general"));
         toggleAlertsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.notifx.toggle_alerts",
-                InputConstants.Type.KEYSYM,
+                keyboardType(),
                 InputConstants.KEY_K,
                 category
         ));
         openConfigKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.notifx.open_config",
-                InputConstants.Type.KEYSYM,
+                keyboardType(),
                 InputConstants.KEY_RSHIFT,
                 category
         ));
@@ -49,6 +49,20 @@ public final class NotifXClient implements ClientModInitializer {
         });
 
         NotifX.LOGGER.info("NotifX initialised (client-side only, no server packets).");
+    }
+
+    /**
+     * InputConstants renamed Type.KEYSYM to Type.KEYBOARD in 26.3. Look it up by name so the
+     * same source compiles and links on 26.2, 26.3 and 26.4+.
+     */
+    private static InputConstants.Type keyboardType() {
+        for (InputConstants.Type type : InputConstants.Type.values()) {
+            String name = type.name();
+            if ("KEYBOARD".equals(name) || "KEYSYM".equals(name)) {
+                return type;
+            }
+        }
+        return InputConstants.Type.values()[0];
     }
 
     private void onEndClientTick(Minecraft mc) {

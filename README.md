@@ -21,7 +21,7 @@
 
 **NotifX** is an open-source, client-side Fabric mod for **Minecraft: Java Edition**. It plays a sound and shows a customizable **Dynamic Island-style popup** flush with the **top-center of the screen** when armor or gear is about to break, potion effects are running out, totems are low, health or hunger drops, and other combat essentials need attention.
 
-The current release targets **Minecraft 26.2**, with support for other Minecraft versions planned for future updates.
+Support is included for **Minecraft 26.2**, **26.3**, **26.4** and **26.4.1** on Fabric, with a matching jar for each version family. More versions can be added later.
 
 Everything runs locally in your client. NotifX has **no server component, sends no packets, never opens containers, never moves items, and never sends chat**. A single client mixin passively observes the vanilla totem-pop entity event (id 35) that the server already sends for the totem animation; it is used only to pick the right follow-up reminder and to silence potion-expiry notices after a pop. Server admins cannot detect it from network traffic, and no server-side mod is needed.
 
@@ -31,7 +31,7 @@ Everything runs locally in your client. NotifX has **no server component, sends 
 
 ## Screenshots
 
-All screenshots below were captured in-game on a real Fabric instance running NotifX.
+All screenshots below were captured in-game on a real Fabric instance running NotifX. The UI is the same across every supported Minecraft version.
 
 <p align="center">
   <img src="docs/screenshot-top-panel.png" alt="NotifX Top panel style showing three real in-game alerts: Strength expires soon, Helmet not equipped and Chestplate durability low." width="92%">
@@ -252,14 +252,19 @@ The **Show sample alerts** button in settings applies your pending changes, clos
 
 ### Runtime
 
-| Dependency | Version | Required | Purpose |
-|---|---|---|---|
-| **Minecraft: Java Edition** | 26.2 (current release target) | Required | Target game version; more versions are planned for future updates |
-| **Fabric Loader** | 0.20.1 or newer | Required | Loads the mod |
-| **Fabric API** | 0.161.2+26.2 or newer for 26.2 | Required | HUD, key-mapping and lifecycle events |
-| **YetAnotherConfigLib (YACL)** | 3.9.7+26.2-fabric (3.9.x for 26.2) | Required | Settings screens and config serialization |
-| **Java** | 25 or newer | Required | Minecraft 26.2 runtime |
-| **Mod Menu** | 20.0.5 or compatible | Optional | Adds a Configure button on the Mods screen |
+NotifX 2.1.0 ships one jar per Minecraft version family because Minecraft's rendering and input APIs changed between 26.2, 26.3 and 26.4.
+
+| Dependency | Minecraft 26.2 | Minecraft 26.3 | Minecraft 26.4 / 26.4.1 | Required |
+|---|---|---|---|---|
+| **NotifX jar** | `notifx-2.1.0-mc26.2.jar` | `notifx-2.1.0-mc26.3.jar` | `notifx-2.1.0-mc26.4.jar` | Yes |
+| **Minecraft: Java Edition** | 26.2 | 26.3 | 26.4 or 26.4.1 | Yes |
+| **Fabric Loader** | 0.20.1 or newer | 0.19.5 or newer | 0.20.1 or newer | Yes |
+| **Fabric API** | 0.161.2+26.2 or newer | 0.164.0+26.3 or newer (built with 0.170.0+26.3) | 0.170.0+26.4.1 or newer (built with 0.170.1+26.4.1) | Yes |
+| **YetAnotherConfigLib (YACL)** | 3.9.7+26.2-fabric or newer (built with 3.9.12) | 3.9.7+26.3-fabric or newer (built with 3.9.12) | 3.9.12+26.4-fabric | Yes |
+| **Mod Menu** | 20.0.5 or newer | 21.x | 22.0.0-rc.3 or newer | Optional |
+| **Java** | 25 or newer | 25 or newer | 25 or newer | Yes |
+
+Fabric API provides the HUD, key-mapping and lifecycle events; YACL provides the settings screens and config serialization; Mod Menu adds the Configure button on the Mods screen.
 
 ### Building
 
@@ -270,15 +275,18 @@ The **Show sample alerts** button in settings applies your pending changes, clos
 
 ## Installation
 
-> The current release targets **Minecraft 26.2** on Fabric. Support for other Minecraft versions will be added in future updates.
+> Pick the jar matching your Minecraft version. There is no single universal jar across all 26.x versions because the underlying APIs are not binary-compatible.
 
-1. Install **Fabric Loader 0.20.1 or newer** for **Minecraft: Java Edition** (Java 25 required for the current 26.2 release).
-2. Download `notifx-2.0.0.jar` from the [Releases page](../../releases/latest) — or [build it yourself](#building-from-source).
+1. Install **Fabric** for your Minecraft version (Java 25 required for Minecraft 26.x).
+2. Download the matching jar from the [Releases page](../../releases/latest) — or [build it yourself](#building-from-source):
+   - **Minecraft 26.2:** `notifx-2.1.0-mc26.2.jar`
+   - **Minecraft 26.3:** `notifx-2.1.0-mc26.3.jar`
+   - **Minecraft 26.4 / 26.4.1:** `notifx-2.1.0-mc26.4.jar`
 3. Put these in your `mods` folder:
-   - `notifx-2.0.0.jar`
-   - **Fabric API** `0.161.2+26.2` (or newer for 26.2)
-   - **YetAnotherConfigLib (YACL)** `3.9.7+26.2-fabric` (or compatible 3.9.x for 26.2)
-   - **Mod Menu** `20.0.5` (optional)
+   - the matching `notifx-2.1.0-mc<version>.jar`
+   - **Fabric API** for your Minecraft version (see the table above)
+   - **YetAnotherConfigLib (YACL)** for your Minecraft version (see the table above)
+   - **Mod Menu** for your Minecraft version (optional)
 4. Remove any older `notifx-*.jar` or `pvpsentinel-*.jar` first.
 
 No server installation is needed. It works on vanilla servers, Realms and modded servers.
@@ -293,18 +301,32 @@ Settings are saved in `config/notifx.json5` (with comments). You can use the in-
 
 ## Building from source
 
-Requires **JDK 25**. Clone the repository from GitHub, then from the repository root run:
+Requires **JDK 25**. Clone the repository from GitHub, then from the repository root build a target:
 
 ```bash
-./gradlew build
+./gradlew clean build -Ptarget=26.4   # Minecraft 26.4 and 26.4.1 (default)
+./gradlew clean build -Ptarget=26.3   # Minecraft 26.3
+./gradlew clean build -Ptarget=26.2   # Minecraft 26.2
 ```
 
-The mod jar is written to `build/libs/notifx-2.0.0.jar`.
+The jars are written to `build/libs/`:
 
-To launch the development client:
+- `notifx-2.1.0-mc26.4.jar` — Minecraft 26.4 / 26.4.1
+- `notifx-2.1.0-mc26.3.jar` — Minecraft 26.3
+- `notifx-2.1.0-mc26.2.jar` — Minecraft 26.2
+
+To build all three targets at once:
 
 ```bash
-./gradlew runClient
+./scripts/build-all.sh
+```
+
+The release jars are collected in `build/release/`. Per-target dependency versions live in `versions/<target>.properties`.
+
+To launch the development client for a specific target:
+
+```bash
+./gradlew runClient -Ptarget=26.4
 ```
 
 ## Project structure
@@ -317,6 +339,10 @@ To launch the development client:
 | `src/client/java/com/notifx/mixin/` | Passive client mixin observing the vanilla totem-pop entity event |
 | `src/client/java/com/notifx/sound/` | Local sound playback |
 | `src/client/java/com/notifx/integration/` | Optional Mod Menu integration |
+| `src/compat/legacy/java/` | Screen and sound adapters for Minecraft 26.2 / 26.3 |
+| `src/compat/modern/java/` | Screen and sound adapters for Minecraft 26.4+ |
+| `versions/` | Per-target Minecraft, Fabric API, YACL and Mod Menu versions and mod dependency ranges |
+| `scripts/` | Helper scripts such as `build-all.sh` |
 | `branding/` | Pixel logo generator, banner generator and logo exports |
 | `docs/` | README screenshots, banner and the manual testing guide |
 
@@ -326,9 +352,9 @@ See **[docs/TESTING.md](docs/TESTING.md)** for a quick in-game test for every al
 
 ## Notes and compatibility
 
-- Built for **Minecraft: Java Edition** with **Fabric**. The current release targets **26.2** and uses the unobfuscated 26.x codebase, Fabric API's HUD/key-mapping/lifecycle events, YACL 3.9.7 and Mod Menu 20.0.5; support for other Minecraft versions is planned for future updates.
+- Built for **Minecraft: Java Edition** with **Fabric**. NotifX 2.1.0 supports **Minecraft 26.2, 26.3, 26.4 and 26.4.1** with matching per-version jars, using the unobfuscated 26.x codebase, Fabric API's HUD/key-mapping/lifecycle events and YACL config screens. Support for more Minecraft versions can be added in future updates.
 - Purely informational: no aim assist, no automation, no auto-eating, no auto-totem, no movement changes and no game-state modification. It reads only your own client-visible player state and draws HUD banners. Check individual server rules, as some servers restrict HUD mods.
-- Mod id: `notifx` · Java package: `com.notifx` · Current version: `2.0.0`
+- Mod id: `notifx` · Java package: `com.notifx` · Current version: `2.1.0`
 - Contributions, bug reports and ideas are welcome via [GitHub Issues](../../issues) and pull requests. This is a small hobby project, so responses may take a while.
 
 ## License

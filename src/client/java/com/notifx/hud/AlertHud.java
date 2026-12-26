@@ -1,5 +1,6 @@
 package com.notifx.hud;
 
+import com.notifx.NotifX;
 import com.notifx.alert.Alert;
 import com.notifx.alert.AlertManager;
 import com.notifx.alert.AlertSeverity;
@@ -7,6 +8,8 @@ import com.notifx.config.ContentAlignment;
 import com.notifx.config.HudAnchor;
 import com.notifx.config.IslandStyle;
 import com.notifx.config.ModConfig;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -19,7 +22,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
@@ -170,8 +172,17 @@ public final class AlertHud implements HudElement {
     // Live HUD rendering
     // ---------------------------------------------------------------------------------------------
 
-    @Override
+    // Fabric API 26.4+ calls the single-argument HudElement method.
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        render(graphics);
+    }
+
+    // Fabric API 26.2/26.3 calls the two-argument HudElement method.
     public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+        render(graphics);
+    }
+
+    private void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         ModConfig cfg = ModConfig.get();
         if (!cfg.enabled || AlertManager.isPaused() || mc.player == null || mc.level == null) {
@@ -715,7 +726,7 @@ public final class AlertHud implements HudElement {
 
         if (effectSprite != null) {
             // Vanilla 18x18 mob effect sprite from the game's GUI atlas.
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, effectSprite, -9, -9, 18, 18, argb(alpha, 0xFFFFFF));
+            blitEffectSprite(graphics, effectSprite, -9, -9, 18, 18, argb(alpha, 0xFFFFFF));
         } else if (icon != null && !icon.isEmpty()) {
             // Item models are centred on the 16x16 GUI slot, which shares the circle's centre.
             graphics.item(icon, -8, -8);
@@ -1056,6 +1067,76 @@ public final class AlertHud implements HudElement {
             if (right > left) {
                 graphics.fill(left, py, right, py + 1, color);
             }
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Cross-version GUI sprite rendering
+    // ---------------------------------------------------------------------------------------------
+
+    private static Method effectSpriteBlitMethod;
+    private static Object effectSpritePipeline;
+    private static boolean effectSpriteBlitResolved;
+
+    /**
+     * Draws a vanilla mob-effect atlas sprite. Minecraft 26.2 and 26.3 changed the render pipeline
+     * type passed to blitSprite, and 26.4 introduced GuiPipeline. Resolve the matching method once
+     * at runtime so the rest of the renderer stays shared across all supported versions.
+     */
+    private static void blitEffectSprite(
+            GuiGraphicsExtractor graphics,
+            Identifier sprite,
+            int x,
+            int y,
+            int width,
+            int height,
+            int color
+    ) {
+        if (!effectSpriteBlitResolved) {
+            resolveEffectSpriteBlit();
+        }
+        if (effectSpriteBlitMethod == null) {
+            return;
+        }
+        try {
+            effectSpriteBlitMethod.invoke(graphics, effectSpritePipeline, sprite, x, y, width, height, color);
+        } catch (ReflectiveOperationException | IllegalArgumentException exception) {
+            effectSpriteBlitMethod = null;
+            NotifX.LOGGER.warn("NotifX could not draw an effect sprite: {}", exception.toString());
+        }
+    }
+
+    private static void resolveEffectSpriteBlit() {
+        effectSpriteBlitResolved = true;
+        try {
+            Class<?> pipelineClass;
+            Object pipeline;
+            try {
+                // Minecraft 26.4+
+                pipelineClass = Class.forName("net.minecraft.client.gui.GuiPipeline");
+                pipeline = pipelineClass.getField("TEXTURED").get(null);
+            } catch (ClassNotFoundException ignored) {
+                // Minecraft 26.2 and 26.3
+                Class<?> pipelines = Class.forName("net.minecraft.client.renderer.RenderPipelines");
+                Field field = pipelines.getField("GUI_TEXTURED");
+                pipeline = field.get(null);
+                pipelineClass = field.getType();
+            }
+            effectSpritePipeline = pipeline;
+            effectSpriteBlitMethod = GuiGraphicsExtractor.class.getMethod(
+                    "blitSprite",
+                    pipelineClass,
+                    Identifier.class,
+                    int.class,
+                    int.class,
+                    int.class,
+                    int.class,
+                    int.class
+            );
+        } catch (ReflectiveOperationException exception) {
+            effectSpritePipeline = null;
+            effectSpriteBlitMethod = null;
+            NotifX.LOGGER.warn("NotifX could not resolve the effect sprite renderer: {}", exception.toString());
         }
     }
 

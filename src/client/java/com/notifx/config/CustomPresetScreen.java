@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
  * Custom playstyle preset picker opened from the setup wizard. Shows every notification group
  * with a plain-language trigger description and an On/Off switch.
  */
-public final class CustomPresetScreen extends Screen {
+public final class CustomPresetScreen extends CompatScreen {
     private final SetupWizardScreen wizard;
     private int page = 0;
 
@@ -90,7 +90,7 @@ public final class CustomPresetScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void renderScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         ModConfig cfg = ModConfig.get();
         int cx = width / 2;
         graphics.centeredText(font, title, cx, 10, 0xFFFFFFFF);
@@ -124,7 +124,7 @@ public final class CustomPresetScreen extends Screen {
         }
         graphics.centeredText(font, "Page " + (page + 1) + " / " + pageCount, cx, 188, 0xFFC8D0DC);
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        renderWidgets(graphics, mouseX, mouseY, delta);
     }
 
     private String fit(String text, int maxWidth) {

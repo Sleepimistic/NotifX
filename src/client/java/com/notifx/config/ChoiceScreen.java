@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
  * one selects it and returns to a fresh settings screen so the chosen value is shown everywhere.
  * An optional preview renderer can draw a visual sample for each choice.
  */
-public final class ChoiceScreen<T> extends Screen {
+public final class ChoiceScreen<T> extends CompatScreen {
     @FunctionalInterface
     public interface PreviewRenderer<T> {
         void render(
@@ -188,7 +188,7 @@ public final class ChoiceScreen<T> extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void renderScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         long now = System.currentTimeMillis();
         if (previewRenderer != null && previewX != null) {
             for (int i = 0; i < choices.size(); i++) {
@@ -203,7 +203,7 @@ public final class ChoiceScreen<T> extends Screen {
             }
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        renderWidgets(graphics, mouseX, mouseY, delta);
         graphics.centeredText(font, title, width / 2, 12, 0xFFFFFFFF);
         String hint = "Click an option to select it";
         if (font.width(hint) > width - 16) {

@@ -4,9 +4,8 @@ import com.notifx.alert.AlertSeverity;
 import com.notifx.config.AlertSound;
 import com.notifx.config.ModConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 
 /**
  * Plays alert sounds using the vanilla UI sound source. Purely local: no packets are involved.
@@ -30,7 +29,7 @@ public final class SoundPlayer {
         if (preset == null || preset == AlertSound.NONE) {
             return;
         }
-        SoundEvent event = preset.soundEvent();
+        Holder<SoundEvent> event = preset.soundEvent();
         if (event == null) {
             return;
         }
@@ -44,9 +43,13 @@ public final class SoundPlayer {
         }
         lastPlayedAtMs = now;
 
-        float volume = Mth.clamp(config.soundVolume / 100.0F, 0.0F, 1.0F);
-        float pitch = Mth.clamp((float) config.soundPitch, 0.5F, 2.0F);
-        // Note: SimpleSoundInstance.forUI takes (sound, pitch, volume).
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(event, pitch, volume));
+        float volume = clamp(config.soundVolume / 100.0F, 0.0F, 1.0F);
+        float pitch = clamp((float) config.soundPitch, 0.5F, 2.0F);
+        // Note: CompatSound supplies the 26.2/26.3 SoundEvent overload or the 26.4+ Holder overload.
+        mc.getSoundManager().play(CompatSound.forUi(event, pitch, volume));
+    }
+
+    private static float clamp(float value, float min, float max) {
+        return Math.max(min, Math.min(max, value));
     }
 }

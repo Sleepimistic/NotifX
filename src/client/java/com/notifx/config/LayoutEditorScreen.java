@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
  * leaving the screen: drag/arrow-key positioning, edge-handle resizing, length/height/text/scale
  * buttons, style, alignment, dynamic text sizing, icon and timing bar toggles.
  */
-public final class LayoutEditorScreen extends Screen {
+public final class LayoutEditorScreen extends CompatScreen {
     private static final int KEY_RIGHT = 262;
     private static final int KEY_LEFT = 263;
     private static final int KEY_DOWN = 264;
@@ -513,7 +513,7 @@ public final class LayoutEditorScreen extends Screen {
     // ---------------------------------------------------------------------------------------------
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void renderScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         ModConfig cfg = ModConfig.get();
         Bounds b = bounds();
         long now = System.currentTimeMillis();
@@ -553,7 +553,7 @@ public final class LayoutEditorScreen extends Screen {
         graphics.centeredText(font, fit(flags, width - 10), width / 2, infoY + 11, 0xFFC8D0DC);
         graphics.centeredText(font, fit(hint, width - 10), width / 2, height - 62, 0xFF9AA5B4);
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        renderWidgets(graphics, mouseX, mouseY, delta);
     }
 
     private void drawHandles(GuiGraphicsExtractor graphics, Bounds b, int mouseX, int mouseY) {

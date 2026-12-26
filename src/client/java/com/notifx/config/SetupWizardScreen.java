@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
  * has been configured once. It introduces the mod in a few short steps: a playstyle preset,
  * which notification groups to enable, island style and sound, then done.
  */
-public final class SetupWizardScreen extends Screen {
+public final class SetupWizardScreen extends CompatScreen {
     private static final int STEP_COUNT = 5;
 
     private enum Preset {
@@ -338,7 +338,7 @@ public final class SetupWizardScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void renderScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         ModConfig cfg = ModConfig.get();
         int cx = width / 2;
 
@@ -430,7 +430,7 @@ public final class SetupWizardScreen extends Screen {
             }
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        renderWidgets(graphics, mouseX, mouseY, delta);
     }
 
     private static String enabledSummary(ModConfig cfg) {
