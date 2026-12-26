@@ -350,7 +350,7 @@ public final class LayoutEditorScreen extends CompatScreen {
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
-        if (event.button() != 0) {
+        if (!CompatMouse.isLeftClick(event)) {
             return false;
         }
 
